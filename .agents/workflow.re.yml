@@ -13,9 +13,15 @@ goal:
     - no lane merged a MATCH in its last 3 rounds (report to the owner, do not spin)
 
 spend:  # every rule here came from a measured round; .agents/bin/yield.py is the table
-  agents: at most 4 at once, counting every kind (match, polish, tool, design); a new owner request joins the queue or replaces the lane with the lowest yield, it never raises the count; the coordinator lands PRs with scripts, not agents
+  agents: at most 4 at once, counting every kind (match, polish, tool, design, lanes on another harness); a new owner request joins the queue or replaces the lane with the lowest yield, it never raises the count; the coordinator lands PRs with scripts, not agents
   round: a fresh agent per round (a resumed one pays for its history); a stopped lane is resumed only to land work it left local; budget about 200 tool calls
   study: a lane that studies one cause (a table of what the compiler does) gets one round; its output is a tactics row and an edit class in decomp/tools/sweep_edits.py, and the scripted climb applies it to every open row before any model does
+  conveyor: per folder family the order is fold into original units, then name, then trim comments - one lane per stage and never two lanes in one family at once (naming before folding renamed files the fold then merged away)
+  own_tree: a lane verifies EACH pull request on its own branch from main - full check and gate there - before pushing; never one combined tree split into several PRs (three rounds did, and the halves failed CI)
+  totals: a lane records the scorecard totals (`tools/quality.py | tail -1`, open functions, `.c` file count) at the start and end of its round and reports the rate (results per 100 tool calls)
+  relaunch: a polish round that lands under about 50 names or 20 folded images is not relaunched as it was - change the method or close the lane
+  waits: no wait loop built on `pgrep -f <pattern>` (the loop's own command line matches the pattern and it never ends); wait on a PID, or on a file
+  paths: the `--dir` of `tools/worktree.sh` is an absolute path; a lane removes its worktree when everything is pushed
   disk: check `df -i /` before a round; a scripted sweep compiles outside the shared compiler cache (one exhausted the disk's inodes and stopped every lane)
   stop_lane: 2 rounds with no MATCH (`yield.py trend` marks it DRY), or 60 consecutive calls with none after 8 rows tried
   per_row: about 12 calls for a medium row, 25 for a hard one; then an attempts row and the next row
@@ -74,6 +80,8 @@ improve:  # the loop: every round changes the workflow, not only the code
     - a coordinator step done by hand twice: a script in .agents/bin
     - a lane report that names a tool fault, a wrong brief or a blocked check: fixed before the next round starts, not carried in briefs as a warning
     - an owner direction: one dated line in the delivery plan and the workflow rule it changes, in the same turn
+    - at every consolidation, a retrospective: for each lane that reported, what it was asked, what it delivered, each slip or blocked check it named; every slip becomes a rule here or a line in its standing brief, every blocked check a fix scheduled before the next round, and the benchmark (`~/.cache/bof3-swarm/climb-1207/bench`) decides whether a new matching method is kept
+    - the coordinator drains pull requests by script: an outside or other-harness PR is verified on its exact head merged with main (uncached check, markers, matches, quality, gate) and merged only then; a conflicting own PR is re-merged, re-verified and pushed
     - a check or script that never fires in a week of rounds: delete it
   after_each_landing: [publish (the status site follows main), remove landed worktrees]
   every_25_match_prs: [disc check, pins]
