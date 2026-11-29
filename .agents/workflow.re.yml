@@ -21,7 +21,7 @@ spend:  # every rule here came from a measured round; .agents/bin/yield.py is th
   totals: a lane records the scorecard totals (`tools/quality.py | tail -1`, open functions, `.c` file count) at the start and end of its round and reports the rate (results per 100 tool calls)
   relaunch: a polish round that lands under about 50 names or 20 folded images is not relaunched as it was - change the method or close the lane
   waits: no wait loop built on `pgrep -f <pattern>` (the loop's own command line matches the pattern and it never ends); wait on a PID, or on a file
-  paths: `tools/worktree.sh --dir` takes an absolute path; a lane removes its worktree when everything is pushed
+  paths: the `--dir` of `tools/worktree.sh` is an absolute path; a lane removes its worktree when everything is pushed
   disk: check `df -i /` before a round; a scripted sweep compiles outside the shared compiler cache (one exhausted the disk's inodes and stopped every lane)
   stop_lane: 2 rounds with no MATCH (`yield.py trend` marks it DRY), or 60 consecutive calls with none after 8 rows tried
   per_row: about 12 calls for a medium row, 25 for a hard one; then an attempts row and the next row
