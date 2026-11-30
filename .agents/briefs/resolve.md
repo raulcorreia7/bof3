@@ -24,7 +24,7 @@ All your work happens in that worktree, on a detached checkout of the pull reque
 3. DIRTY (conflicts): `git fetch public; git checkout --detach public/<branch>; git merge public/main`.
    - `config/attempts*.jsonl` and `docs/matching.md` table rows: keep both sides' rows.
    - A file one side only renamed things in: take the other side's body and apply the renames again
-     (`~/projects/bof3/.agents/bin/rename-merge.py` does this for a rename branch).
+     (`.agents/bin/fix-conflicts.sh <pr> <branch> rename` does this for a rename branch).
    - Code that no longer compiles after the merge because `main` changed a name or a macro (for
      example `g_Self->member` is now `SELF(PartyMember)->member` in battle and battle-magic code):
      apply `main`'s form.

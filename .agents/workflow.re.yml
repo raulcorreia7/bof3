@@ -15,7 +15,7 @@ goal:
 spend:  # every rule here came from a measured round; .agents/bin/yield.py is the table
   agents: at most 4 at once, counting every kind (match, polish, tool, design, lanes on another harness); a new owner request joins the queue or replaces the lane with the lowest yield, it never raises the count; the coordinator lands PRs with scripts, not agents
   round: a fresh agent per round (a resumed one pays for its history); a stopped lane is resumed only to land work it left local; budget about 200 tool calls
-  study: a lane that studies one cause (a table of what the compiler does) gets one round; its output is a tactics row and an edit class in decomp/tools/sweep_edits.py, and the scripted climb applies it to every open row before any model does
+  study: a lane that studies one cause (a table of what the compiler does) gets one round; its output is a tactics row in docs/matching.md
   conveyor: per folder family the order is fold into original units, then name, then trim comments - one lane per stage and never two lanes in one family at once (naming before folding renamed files the fold then merged away)
   own_tree: a lane verifies EACH pull request on its own branch from main - full check and gate there - before pushing; never one combined tree split into several PRs (three rounds did, and the halves failed CI)
   totals: a lane records the scorecard totals (`tools/quality.py | tail -1`, open functions, `.c` file count) at the start and end of its round and reports the rate (results per 100 tool calls)
@@ -118,8 +118,10 @@ commands:
   near_miss: decomp/tools/near_miss.sh <target>@0x<ADDR> <src.c> 300   # opcode diff, then a permuter run; 600 at most
   attempt: decomp/tools/attempts.py add --function <ref> --tried TEXT   # writes config/attempts/<branch>.jsonl
   gate: meson compile -C build/meson pre-push >| build/gate.log 2>&1   # ends "pre-push: all checks passed"
-  land: .agents/bin/land.sh <worktree> <branch> <pr>...   # PRs one at a time
-  rename_merge: .agents/bin/rename-merge.py   # merge main into a rename branch: main's bodies, the branch's names
+  drain: .agents/bin/verify-pr.sh <pr> [worktree]   # an outside PR on its exact head merged with main; merged when all pass
+  fix_conflicts: .agents/bin/fix-conflicts.sh <pr> <branch> <rename|theirs> [worktree]   # an own conflicting PR
+  verify_push: .agents/bin/verify-push.sh <pr> <branch> [worktree]   # verify the worktree's HEAD and push it
+  consolidate: .agents/bin/consolidate.sh [worktree]   # verify main, publish, pin the root repo
   yield: .agents/bin/yield.py   # matches per 100k tokens by model and class
   publish: .agents/bin/publish.sh [disc worktree]   # report to the status site when main has moved
   lane: .agents/bin/lane.sh <herdr workspace> <name> <kind> <brief> <prompt> [-- agent args]   # a lane on another harness (.agents/briefs)
@@ -177,6 +179,17 @@ steps:
     next: { merged: pick, failed: fix }
   fix: { run: read build/pre-push/<check>.log, fix, gate again, next: batch }
   idle: { by: coordinator, run: improve.after_each_round, next: [refresh] }
+  drain:  # one verified PR at a time; VERIFY_WT (default .worktrees/verify) is the decomp worktree every script uses
+    by: coordinator
+    run:
+      - verify-pr.sh: fetch the PR head, merge main, then header probes, the uncached image check, markers, matches, quality and the gate; squash-merge only when all pass and the head has not moved
+      - fix-conflicts.sh: re-merge main into an own PR (rename: main's files, then the PR's `Renamed: old -> new` lines through rename-map.py; theirs: main's side), verify, push
+      - verify-push.sh: the same verification for a hand-resolved merge, then push
+    next: [refresh]
+  consolidate:  # after the drain
+    by: coordinator
+    run: [consolidate.sh - verify main (uncached check, markers, matches since the pinned commit, disc rebuild), publish.sh, a root PR that pins decomp to that commit with auto-merge]
+    next: [refresh]
   quality-round:
     by: q1
     run: [count sites first, convert per site, image_check, revert a site whose bytes change and list its cause, one PR per family under 2000 lines, net lines not up]
