@@ -26,7 +26,7 @@ meson compile -C build/meson disc >|build/verify-disc.log 2>&1
 grep 'disc: all' build/verify-disc.log
 grep -qE '^check: [0-9]+ images match' build/verify-check.log || exit 0
 grep -qE 'disc: all [0-9]+ files and both tracks match' build/verify-disc.log || exit 0
-sh "$ROOT/.agents/bin/publish.sh" "$wt" 2>&1 | tail -2
+sh "$ROOT/tools/publish.sh" "$wt" 2>&1 | tail -2
 echo "$(scorecard) | c files $(git ls-files 'src/**/*.c' | wc -l)"
 python3 tools/quality.py 2>/dev/null | tail -1
 
