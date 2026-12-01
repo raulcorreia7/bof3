@@ -1,6 +1,7 @@
-# Prelude of the coordinator scripts: `. "$(dirname "$0")/lib.sh"`. Sets ROOT, REPO and REMOTE.
+# Prelude of the workspace coordinator scripts: `. "$(dirname "$0")/lib.sh"`. Sets ROOT, REPO and REMOTE.
+# shellcheck shell=sh
 # shellcheck disable=SC2034
-ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
 REPO=raulcorreia7/bof3-decomp
 REMOTE=public
 

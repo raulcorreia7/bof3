@@ -23,7 +23,7 @@ while :; do
     fi
   done < <(herdr agent list | python3 -c 'import json,sys; [print(a["name"], a["agent_status"]) for a in json.load(sys.stdin)["result"]["agents"] if a.get("name")]')
   if (( tick % 6 == 0 )); then
-    sh "$here/publish.sh" "$wt" >>"$log" 2>&1; echo "$(date +%T) publish ran: $(cat "$HOME/.cache/bof3-swarm/published")" >>"$log"
+    sh "$here/../../tools/publish.sh" "$wt" >>"$log" 2>&1; echo "$(date +%T) publish ran: $(cat "$HOME/.cache/bof3-swarm/published")" >>"$log"
   fi
   tick=$((tick + 1))
   sleep 300

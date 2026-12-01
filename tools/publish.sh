@@ -9,7 +9,7 @@ set -eu
 
 repo=raulcorreia7/bof3-status
 state_dir=${BOF3_SWARM:-$HOME/.cache/bof3-swarm}
-root=$(cd "$(dirname "$0")/../.." && pwd)
+root=$(cd "$(dirname "$0")/.." && pwd)
 wt=$root/.worktrees/status-publish
 force=
 
