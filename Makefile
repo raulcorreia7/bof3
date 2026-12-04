@@ -21,7 +21,7 @@ JOBS ?= $(patsubst -j%,%,$(filter -j%,$(MAKEFLAGS)))
 endif
 JOBS := $(or $(JOBS),$(DEFAULT_JOBS))
 
-.PHONY: help status sync init-game init-tools init-player init-status init-wiki setup build build-all build-tools build-player build-player-gui build-status format check check-all check-game check-game-free doctor check-tools check-player check-status clean distclean
+.PHONY: help status sync init-game init-tools init-player init-status init-wiki setup build build-all build-tools build-player build-player-gui build-status progress format check check-all check-game check-game-free doctor check-tools check-player check-status clean distclean
 
 help: ## List the targets (default).
 	@echo "BOF3 workspace front door: $(CURDIR)"
@@ -80,6 +80,11 @@ build-player-gui: init-player ## Build the graphical player.
 
 build-status: init-status ## Build the status page.
 	cd $(STATUS) && npm ci && npm run build
+
+progress: $(GAME_BUILD)/build.ninja ## Build the report and publish progress to the status site.
+	meson compile -C $(GAME_BUILD) report
+	gh release upload progress $(DECOMP)/build/report.json --clobber -R raulcorreia7/bof3-status
+	gh workflow run deploy.yml -R raulcorreia7/bof3-status
 
 # Shared documentation and configuration. Each member owns its source formatting.
 format: ## Format shared docs and config with dprint.
