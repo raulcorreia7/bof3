@@ -53,7 +53,7 @@ bin/internal/find-tool objdiff-cli >/dev/null 2>&1 || fail "objdiff-cli not foun
 
 remote=$(git remote | grep -m1 -E '^(public|origin)$') || fail "$wt has no origin or public remote"
 git fetch -q "$remote"
-main=$(git rev-parse --short=9 "$remote/main")
+main=$(git rev-parse "$remote/main")
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' 0 1 2 15
@@ -61,7 +61,7 @@ released=
 if gh release download progress -R "$repo" -p report.json -O "$tmp/report.json" --clobber >/dev/null 2>&1; then
 	released=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("provenance",{}).get("commit",""))' "$tmp/report.json")
 fi
-if [ -z "$force" ] && [ "$released" = "$main" ]; then
+if [ -z "$force" ] && [ "${main#"$released"}" != "$main" ]; then
 	echo "publish: the site is already from $main; nothing to do (--force publishes again)"
 	exit 0
 fi
