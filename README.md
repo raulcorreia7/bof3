@@ -54,15 +54,14 @@ it says where the files go.
 ## Build
 
 ```sh
-make build-all         # game, tools, both players and status; not the wiki
+make build-all         # game, tools, the player and status; not the wiki
 make build             # game images (Meson)
 make build-tools       # bin/bof3 and bin/bof3-edit
 make build-player      # CLI and terminal player
-make build-player-gui  # graphical player
 make build-status      # status site
 ```
 
-`make build-tools` and the player targets stage native binaries in `bin/`; run those, not
+`make build-tools` and `make build-player` stage native binaries in `bin/`; run those, not
 `cargo run`. The root `Makefile` forwards to each project's build and owns no build graph.
 `make setup` runs the decomp set-up.
 
@@ -89,7 +88,7 @@ links point at the removed builds.
 
 - [CONTRIBUTING.md](CONTRIBUTING.md): branch, gate, commit and pull request flow. Also the
   [code of conduct](CODE_OF_CONDUCT.md) and [security policy](SECURITY.md).
-- [AGENTS.md](AGENTS.md): the same paths for a coding agent.
+- [AGENTS.md](AGENTS.md): the rules a coding agent follows that no check enforces.
 - [Project standard](docs/standard.md): the bar every project meets and the writing rules.
 - [Wiki](https://raulcorreia7.github.io/bof3-wiki/): game and file-format specifications.
 

@@ -1,7 +1,7 @@
 #!/bin/sh
 # consolidate.sh [worktree]: verify decomp main end to end, publish its report, then pin the root repo to it.
 # The worktree needs the extracted disc (the same one publish.sh uses); BOF3_CLI overrides the `bof3` command.
-set -u
+set -eu
 # shellcheck source=lib.sh
 . "$(dirname "$0")/lib.sh"
 enter_worktree "${1:-${VERIFY_WT:-$ROOT/.worktrees/status-publish}}"
@@ -16,17 +16,8 @@ short=$(echo "$sha" | cut -c1-7)
 echo "verifying $short"
 [ -n "${BOF3_CLI:-}" ] || ! [ -x "$ROOT/build/rust/release/bof3" ] || BOF3_CLI=$ROOT/build/rust/release/bof3
 export BOF3_CLI
-BOF3_CC_CACHE=0 meson compile -C build/meson check >|build/verify-check.log 2>&1
-grep -E '^check:' build/verify-check.log | tail -1
-python3 tools/check_markers.py >|build/verify-markers.log 2>&1
-echo "markers=$?"
-python3 tools/check_matches.py "$pinned" HEAD >|build/verify-matches.log 2>&1
-echo "matches=$?"
-meson compile -C build/meson disc >|build/verify-disc.log 2>&1
-grep 'disc: all' build/verify-disc.log
-grep -qE '^check: [0-9]+ images match' build/verify-check.log || exit 0
-grep -qE 'disc: all [0-9]+ files and both tracks match' build/verify-disc.log || exit 0
-sh "$ROOT/tools/publish.sh" "$wt" 2>&1 | tail -2
+sh "$ROOT/tools/verify-release.sh" "$pinned"
+BOF3_VERIFIED_SHA="$sha" sh "$ROOT/tools/publish.sh" "$wt"
 echo "$(scorecard) | c files $(git ls-files 'src/**/*.c' | wc -l)"
 python3 tools/quality.py 2>/dev/null | tail -1
 
