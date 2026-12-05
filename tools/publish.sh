@@ -54,6 +54,7 @@ bin/internal/find-tool objdiff-cli >/dev/null 2>&1 || fail "objdiff-cli not foun
 remote=$(git remote | grep -m1 -E '^(public|origin)$') || fail "$wt has no origin or public remote"
 git fetch -q "$remote"
 main=$(git rev-parse "$remote/main")
+[ "${BOF3_VERIFIED_SHA:-$main}" = "$main" ] || fail "main changed after verification; verify it again"
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' 0 1 2 15
@@ -66,7 +67,7 @@ if [ -z "$force" ] && [ "${main#"$released"}" != "$main" ]; then
 	exit 0
 fi
 
-git checkout -q --detach "$remote/main"
+git checkout -q --detach "$main"
 printf 'publish: building %s in %s\n' "$main" "$wt"
 if ! { meson setup --reconfigure build/meson && meson compile -C build/meson && meson compile -C build/meson report; } >build/report.log 2>&1; then
 	tail -n 20 build/report.log >&2
