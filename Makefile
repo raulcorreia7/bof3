@@ -21,7 +21,7 @@ JOBS ?= $(patsubst -j%,%,$(filter -j%,$(MAKEFLAGS)))
 endif
 JOBS := $(or $(JOBS),$(DEFAULT_JOBS))
 
-.PHONY: help status sync init-game init-tools init-player init-status init-wiki setup build build-all build-tools build-player build-status progress format check check-all check-game check-game-free doctor check-tools check-player check-status clean distclean
+.PHONY: help status sync init-game init-tools init-player init-status init-wiki setup build build-all build-tools build-player build-player-gui build-status progress format check check-all check-game check-game-free doctor check-tools check-player check-status clean distclean
 
 help: ## List the targets (default).
 	@echo "BOF3 workspace front door: $(CURDIR)"
@@ -63,16 +63,20 @@ $(GAME_BUILD)/build.ninja: | init-game
 build: $(GAME_BUILD)/build.ninja ## Build decomp's game images with Meson.
 	meson compile -C $(GAME_BUILD) -j $(JOBS)
 
-build-all: ## Build the game, tools, the player and the status page.
-	$(MAKE) $(if $(filter -j%,$(MAKEFLAGS)),,-j$(JOBS)) JOBS=$(JOBS) build-tools build-player build build-status
+build-all: ## Build the game, tools, both players and the status page.
+	$(MAKE) $(if $(filter -j%,$(MAKEFLAGS)),,-j$(JOBS)) JOBS=$(JOBS) build-tools build-player build-player-gui build build-status
 
 build-tools: init-tools ## Build the disc and archive tools.
 	$(MAKE) -C $(TOOLS) build CARGO_TARGET_DIR="$(CURDIR)/$(BUILD_DIR)/rust"
 	@sh tools/stage.sh tools
 
 build-player: init-player ## Build the player CLI and terminal interface.
-	$(MAKE) -C player build CARGO_TARGET_DIR="$(CURDIR)/$(BUILD_DIR)/audio"
+	$(MAKE) -C player build-cli CARGO_TARGET_DIR="$(CURDIR)/$(BUILD_DIR)/audio"
 	@sh tools/stage.sh player
+
+build-player-gui: init-player ## Build the graphical player.
+	$(MAKE) -C player build-gui CARGO_TARGET_DIR="$(CURDIR)/$(BUILD_DIR)/audio"
+	@sh tools/stage.sh player-gui
 
 build-status: init-status ## Build the status page.
 	cd $(STATUS) && npm ci && npm run build

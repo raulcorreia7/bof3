@@ -54,14 +54,15 @@ it says where the files go.
 ## Build
 
 ```sh
-make build-all         # game, tools, the player and status; not the wiki
+make build-all         # game, tools, both players and status; not the wiki
 make build             # game images (Meson)
 make build-tools       # bin/bof3 and bin/bof3-edit
 make build-player      # CLI and terminal player
+make build-player-gui  # graphical player
 make build-status      # status site
 ```
 
-`make build-tools` and `make build-player` stage native binaries in `bin/`; run those, not
+`make build-tools` and the player targets stage native binaries in `bin/`; run those, not
 `cargo run`. The root `Makefile` forwards to each project's build and owns no build graph.
 `make setup` runs the decomp set-up.
 
