@@ -1,0 +1,29 @@
+name: Pull request
+
+# Every member calls this workflow, so one check guards the title and body a squash merge lands.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  title-and-body:
+    if: github.event.pull_request.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: raulcorreia7/bof3
+          ref: ${{ github.repository == 'raulcorreia7/bof3' && github.sha || 'main' }}
+          sparse-checkout: tools/check_pr.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Check the title and body against the commit rules
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: python3 tools/check_pr.py

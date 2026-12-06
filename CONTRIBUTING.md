@@ -20,10 +20,10 @@ covers the workspace.
    git -C decomp switch -c my-change
    ```
 
-3. Keep the change focused. Write commit subjects as `type(scope): subject`, for example
-   `fix(setup): validate disc tracks` or `docs(formats): clarify EMI padding`.
+3. Keep the change focused.
 4. Run the gate before you push.
-5. Open the pull request against that project's `main`. Describe the behavior and the checks you ran.
+5. Open the pull request against that project's `main`. A squash merge lands its title and body, so
+   CI ([`tools/check_pr.py`](tools/check_pr.py)) holds them to `type(scope): subject` and the template.
 
 ## Gate
 

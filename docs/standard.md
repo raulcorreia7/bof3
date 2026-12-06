@@ -20,7 +20,7 @@ Third-party submodules keep their owners' terms and are not changed.
 | CI            | CI runs the documented checks that need no game media. Maintainers run disc-dependent checks before merging. The workspace checks Markdown and the wiki; each member owns its source checks.                                                            |
 | Wiki          | The wiki states specs only: layouts, offsets, values, behavior, limits and sequences. Evidence is `Name (image@0xADDR)`. It names no tool or build step. The one code form is the `c` struct block with its `Source:` link to the decompilation header. |
 | Prose         | READMEs, docs, comments and help text are plain and current: no history, no hedging, no filler.                                                                                                                                                         |
-| Commits       | Conventional subjects; no AI attribution or session trailers.                                                                                                                                                                                           |
+| Commits       | Conventional subjects; no AI attribution or session trailers. `tools/check_pr.py` checks every pull request.                                                                                                                                            |
 | Going public  | History holds nothing the tree may not (filtered or fresh first commit); the owner creates the repository and pushes; the workspace then consumes it as a submodule.                                                                                    |
 
 ## Writing
