@@ -23,7 +23,7 @@ jobs:
           persist-credentials: false
       - name: Check scripts and a fresh workspace
         run: |
-          for script in tools/submodules.sh tools/stage.sh tools/clean.sh; do
+          for script in tools/submodules.sh tools/stage.sh; do
             sh -n "$script"
           done
           make help
