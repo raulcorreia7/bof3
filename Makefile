@@ -8,6 +8,9 @@ TOOLS := $(DECOMP)/tools/bof3-tools
 GAME_BUILD := $(DECOMP)/build/meson
 BUILD_DIR := build
 
+# The disc and archive command the disc targets use; `make build-tools` builds it.
+BOF3_CLI ?= $(CURDIR)/$(BUILD_DIR)/rust/release/bof3
+
 # Where cargo builds. The root BUILD_DIR is ignored by git.
 export CARGO_TARGET_DIR ?= $(CURDIR)/$(BUILD_DIR)/rust
 
@@ -21,12 +24,13 @@ JOBS ?= $(patsubst -j%,%,$(filter -j%,$(MAKEFLAGS)))
 endif
 JOBS := $(or $(JOBS),$(DEFAULT_JOBS))
 
-.PHONY: help status sync init-game init-tools init-player init-status init-wiki setup build build-all build-tools build-player build-player-gui build-status progress format check check-all check-game check-game-free doctor check-tools check-player check-status clean distclean
+.PHONY: help status sync init-game init-tools init-player init-status init-wiki setup build build-all build-tools build-player build-player-gui build-status progress format check check-all check-game check-game-free verify-disc archives disc verify doctor check-tools check-player check-status clean distclean
 
 help: ## List the targets (default).
 	@echo "BOF3 workspace front door: $(CURDIR)"
 	@awk -F':.*## ' '/^[a-z-]+:.*## /{printf "  %-16s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 	@echo "Variables: JOBS=N (parallel jobs), SETUP_ARGS=... (setup.sh options, default --dev), CHECK=1 (format: verify only)."
+	@echo "From a disc to a matching disc: setup, build, check-game, archives, disc; or verify for all of it."
 
 # Submodule handling lives in tools/submodules.sh.
 init-game: ## Clone decomp at its pinned commit.
@@ -99,6 +103,19 @@ check: init-wiki ## Check shared docs and config, and the wiki.
 
 check-game: $(GAME_BUILD)/build.ninja ## Run the full decomp gate (needs the disc).
 	meson compile -C $(GAME_BUILD) -j $(JOBS) check
+
+# The disc chain, in order: your dump, the built images, the repacked archives, the rebuilt disc.
+verify-disc: $(GAME_BUILD)/build.ninja ## Check your disc dump and its extracted files against the manifest.
+	cd $(DECOMP) && .venv/bin/python tools/disc.py verify --no-images
+
+archives: $(GAME_BUILD)/build.ninja build-tools ## Repack every EMI archive with the built images in place.
+	BOF3_CLI=$(BOF3_CLI) meson compile -C $(GAME_BUILD) -j $(JOBS) archives
+
+disc: $(GAME_BUILD)/build.ninja build-tools ## Rebuild the disc in decomp/build/disc-rebuild; compare every file and both tracks.
+	BOF3_CLI=$(BOF3_CLI) meson compile -C $(GAME_BUILD) -j $(JOBS) disc
+
+verify: $(GAME_BUILD)/build.ninja build-tools ## All of it: uncached image check, markers, kept matches, disc rebuild.
+	cd $(DECOMP) && BOF3_CLI=$(BOF3_CLI) sh $(CURDIR)/tools/verify-release.sh $$(git -C $(CURDIR) rev-parse HEAD:$(DECOMP))
 
 # The decomp gate without a disc: after `make setup SETUP_ARGS="--dev --no-payloads"`.
 check-game-free: $(GAME_BUILD)/build.ninja ## Run the decomp gate that needs no disc.
