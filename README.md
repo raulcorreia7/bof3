@@ -78,6 +78,10 @@ links point at the removed builds.
 | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
 | `make check`                                                 | Shared docs and config; builds the wiki. Pull requests run it.                                |
 | `make check-game`                                            | The decomp build against your disc.                                                           |
+| `make verify-disc`                                           | Your disc dump and its extracted files against the manifest.                                  |
+| `make archives`                                              | Repacks every EMI archive with the built images in place.                                     |
+| `make disc`                                                  | Rebuilds the disc and compares every file, both tracks and the cue sheet.                     |
+| `make verify`                                                | All of it: uncached image check, markers, kept matches and the disc rebuild.                  |
 | `make check-game-free`                                       | The decomp gate without a disc, after `make setup SETUP_ARGS="--dev --no-payloads --no-sdk"`. |
 | `make check-tools`, `make check-player`, `make check-status` | One project each.                                                                             |
 | `make check-all`                                             | All of the above.                                                                             |
