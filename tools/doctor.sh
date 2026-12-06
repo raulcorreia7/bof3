@@ -20,7 +20,7 @@ need() { # target tool...
 
 need 'all targets' git make
 need 'check, format' dprint
-need 'build, check-game' meson ninja
+need 'setup, build-game, check-game' meson ninja
 need 'build-tools, check-tools, build-player, check-player' cargo
 need 'check-tools, check-player' cargo-deny
 need 'check, check-status' node npm

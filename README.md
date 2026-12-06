@@ -49,11 +49,65 @@ steps.
 The disc is your own US copy: the Redump CUE sheet and its two BIN tracks. Each project that needs
 it says where the files go.
 
-## Build and check
+## From a disc to a matching disc
 
-`make help` lists every target. `make build-all` builds the game, tools, players and status site (not the wiki); `make check` checks the shared docs and config and builds the wiki, and pull requests run it. `make check-<project>` checks one project; `make verify` proves the disc rebuild against your dump.
+Put your US disc (the CUE sheet and both BIN tracks) in `decomp/inputs/external/`, then:
 
-`make build-tools` and the player targets stage native binaries in `bin/`; run those, not `cargo run`. The root `Makefile` forwards to each project's build and owns no build graph. `make clean` keeps the extracted disc, `decomp/.venv`, `build/rust`, `build/audio` and the `bin/` links; `make distclean` removes the caches too, so run `make setup` afterwards.
+```sh
+make setup        # toolchain, disc extraction, Meson
+make build-tools  # the bof3 command the disc steps use
+make check-game   # check: 428 images match
+make archives     # repack every EMI archive with the built images
+make disc         # disc: all 887 files and both tracks match
+```
+
+`make verify` runs the same chain with an uncached image check and the release markers.
+`make verify-disc` first checks your dump against the manifest.
+
+## Commands
+
+`make help` lists them. Each runs `make -C <member> <verb>`: every project folder has the same verbs
+(`help`, `setup`, `build`, `check`, `test`, `format`, `clean`, `distclean`, `doctor`, where they apply) and works
+alone when cloned by itself. `format CHECK=1` only verifies. `clean` keeps the extracted disc, `decomp/.venv`
+and the Rust builds; `distclean` removes them and `make setup` restores them.
+
+| Command                 | Does                                                                                   |
+| ----------------------- | -------------------------------------------------------------------------------------- |
+| `make help`             | List the targets (default).                                                            |
+| `make init-game`        | Clone decomp at its pinned commit.                                                     |
+| `make init-tools`       | Clone decomp and its nested bof3-tools.                                                |
+| `make init-player`      | Clone the player.                                                                      |
+| `make init-status`      | Clone the status page.                                                                 |
+| `make init-wiki`        | Clone the wiki.                                                                        |
+| `make status`           | Show root and nested submodule revisions.                                              |
+| `make sync`             | Move all members and nested tools to their pins.                                       |
+| `make setup`            | Install the decomp toolchain, extract the disc, configure Meson.                       |
+| `make doctor`           | Report the missing host tools.                                                         |
+| `make build`            | Build the game, tools, both players and the status page (not the wiki).                |
+| `make build-game`       | Build decomp's game images with Meson.                                                 |
+| `make build-tools`      | Build bof3 and bof3-edit into build/rust and stage them in bin/.                       |
+| `make build-player`     | Build the player CLI and terminal interface.                                           |
+| `make build-player-gui` | Build the graphical player.                                                            |
+| `make build-status`     | Build the status page.                                                                 |
+| `make build-wiki`       | Build the wiki.                                                                        |
+| `make test`             | Run the workspace tests (pins, pull-request and release checks).                       |
+| `make format`           | Format shared docs and config with dprint; CHECK=1 only verifies.                      |
+| `make check`            | The workspace gate: shared docs and config, tests, and the wiki.                       |
+| `make check-game`       | Build every game image and compare each with retail (needs the disc).                  |
+| `make check-game-free`  | Run the decomp gate that needs no disc.                                                |
+| `make check-tools`      | Check bof3-tools.                                                                      |
+| `make check-player`     | Check the player.                                                                      |
+| `make check-status`     | Check the status page.                                                                 |
+| `make check-wiki`       | Check the wiki.                                                                        |
+| `make check-all`        | Check the workspace and every project.                                                 |
+| `make verify-disc`      | Check your disc dump and its extracted files against the manifest.                     |
+| `make archives`         | Repack every EMI archive with the built images in place.                               |
+| `make disc`             | Rebuild the disc in decomp/build/disc-rebuild; compare every file and both tracks.     |
+| `make verify`           | All of it: uncached image check, markers, kept matches, disc rebuild.                  |
+| `make progress`         | Write the progress report, decomp/build/report.json.                                   |
+| `make publish`          | Upload the report to the status site and start its deploy.                             |
+| `make clean`            | Remove build output of the game, status and wiki; keep the disc, venv and Rust builds. |
+| `make distclean`        | Also remove Meson, the venvs, node_modules and the Rust builds.                        |
 
 ## Next
 
