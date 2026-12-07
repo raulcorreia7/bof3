@@ -53,3 +53,5 @@ git commit -m "chore(submodules): update player"
 ## License
 
 A contribution is under the license of the repository you change (see the README).
+
+In agent files, "maintainer" is the repository owner, who reviews and merges pull requests.
