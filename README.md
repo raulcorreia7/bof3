@@ -14,12 +14,11 @@ is a fan project, not affiliated with or endorsed by Capcom. *Breath of Fire* is
 ## Requirements
 
 The workspace needs `git` and `make`. `make check` also needs
-[dprint](https://github.com/dprint/dprint/releases/latest) and Node.js 24 (`wiki/.node-version`).
+[dprint](https://github.com/dprint/dprint/releases/latest) and Node.js 26 (`wiki/.node-version`).
 On Linux x86-64, `bash tools/install/dprint.sh` installs the pinned dprint into `~/.local/bin`; put
 that folder on `PATH`.
 
-`make doctor` lists the host tools each target needs and reports the missing ones. Each project's
-`#requirements` section (linked below) is the full list.
+`make doctor` reports the missing host tools. Each project's `#requirements` section is the full list.
 
 ## Set up
 
@@ -37,17 +36,13 @@ inside it. `git submodule update --init -- PATH` does the same for a top-level m
 
 ## Choose a goal
 
-Start in the project that owns the goal. Its README holds the requirements, set-up, build and run
-steps.
+Start in the project that owns the goal; its README holds the requirements and steps.
 
 - Decompile a function: [bof3-decomp](https://github.com/raulcorreia7/bof3-decomp), `decomp/`, `make init-game`; needs a disc.
 - Extract or view game assets: [bof3-tools](https://github.com/raulcorreia7/bof3-tools), `decomp/tools/bof3-tools/`, `make init-tools`; needs a disc.
 - Play the music and sound: [bof3-player](https://github.com/raulcorreia7/bof3-player), `player/`, `make init-player`; needs a disc.
 - Read or edit the specs: [bof3-wiki](https://raulcorreia7.github.io/bof3-wiki/), `wiki/`, `make init-wiki`.
 - Work on the progress site: [bof3-status](https://github.com/raulcorreia7/bof3-status), `status/`, `make init-status`.
-
-The disc is your own US copy: the Redump CUE sheet and its two BIN tracks. Each project that needs
-it says where the files go.
 
 ## From a disc to a matching disc
 
@@ -71,57 +66,18 @@ make disc         # disc: all 887 files and both tracks match
 alone when cloned by itself. `format CHECK=1` only verifies. `clean` keeps the extracted disc, `decomp/.venv`
 and the Rust builds; `distclean` removes them and `make setup` restores them.
 
-| Command                 | Does                                                                                   |
-| ----------------------- | -------------------------------------------------------------------------------------- |
-| `make help`             | List the targets (default).                                                            |
-| `make init-game`        | Clone decomp at its pinned commit.                                                     |
-| `make init-tools`       | Clone decomp and its nested bof3-tools.                                                |
-| `make init-player`      | Clone the player.                                                                      |
-| `make init-status`      | Clone the status page.                                                                 |
-| `make init-wiki`        | Clone the wiki.                                                                        |
-| `make status`           | Show root and nested submodule revisions.                                              |
-| `make sync`             | Move all members and nested tools to their pins.                                       |
-| `make setup`            | Install the decomp toolchain, extract the disc, configure Meson.                       |
-| `make doctor`           | Report the missing host tools.                                                         |
-| `make build`            | Build the game, tools, both players and the status page (not the wiki).                |
-| `make build-game`       | Build decomp's game images with Meson.                                                 |
-| `make build-tools`      | Build bof3 and bof3-edit into build/rust and stage them in bin/.                       |
-| `make build-player`     | Build the player CLI and terminal interface.                                           |
-| `make build-player-gui` | Build the graphical player.                                                            |
-| `make build-status`     | Build the status page.                                                                 |
-| `make build-wiki`       | Build the wiki.                                                                        |
-| `make test`             | Run the workspace tests (pins, pull-request and release checks).                       |
-| `make format`           | Format shared docs and config with dprint; CHECK=1 only verifies.                      |
-| `make check`            | The workspace gate: shared docs and config, tests, and the wiki.                       |
-| `make check-game`       | Build every game image and compare each with retail (needs the disc).                  |
-| `make check-game-free`  | Run the decomp gate that needs no disc.                                                |
-| `make check-tools`      | Check bof3-tools.                                                                      |
-| `make check-player`     | Check the player.                                                                      |
-| `make check-status`     | Check the status page.                                                                 |
-| `make check-wiki`       | Check the wiki.                                                                        |
-| `make check-all`        | Check the workspace and every project.                                                 |
-| `make verify-disc`      | Check your disc dump and its extracted files against the manifest.                     |
-| `make archives`         | Repack every EMI archive with the built images in place.                               |
-| `make disc`             | Rebuild the disc in decomp/build/disc-rebuild; compare every file and both tracks.     |
-| `make verify`           | All of it: uncached image check, markers, kept matches, disc rebuild.                  |
-| `make progress`         | Write the progress report, decomp/build/report.json.                                   |
-| `make publish`          | Upload the report to the status site and start its deploy.                             |
-| `make clean`            | Remove build output of the game, status and wiki; keep the disc, venv and Rust builds. |
-| `make distclean`        | Also remove Meson, the venvs, node_modules and the Rust builds.                        |
-
 ## Next
 
-- [CONTRIBUTING.md](CONTRIBUTING.md): branch, gate, commit and pull request flow. Also the
+- [CONTRIBUTING.md](CONTRIBUTING.md): branch, gate, commit and pull request flow; also the
   [code of conduct](CODE_OF_CONDUCT.md) and [security policy](SECURITY.md).
-- [AGENTS.md](AGENTS.md): the rules a coding agent follows that no check enforces.
+- [AGENTS.md](AGENTS.md): rules for coding agents.
 - [Project standard](docs/standard.md): the bar every project meets and the writing rules.
 - [Wiki](https://raulcorreia7.github.io/bof3-wiki/): game and file-format specifications.
 
 ## Where to ask
 
 Ask in [GitHub Discussions](https://github.com/raulcorreia7/bof3/discussions). Report bugs as issues
-in the repository that owns the code. Report a security or conduct problem privately
-([SECURITY.md](SECURITY.md)).
+in the repository that owns the code.
 
 ## License
 

@@ -1,15 +1,14 @@
 # Contributing
 
 All contributions follow the [code of conduct](CODE_OF_CONDUCT.md). Ask questions in
-[GitHub Discussions](https://github.com/raulcorreia7/bof3/discussions). Report a security or conduct
-problem privately ([SECURITY.md](SECURITY.md)).
+[GitHub Discussions](https://github.com/raulcorreia7/bof3/discussions). Report a security problem
+privately ([SECURITY.md](SECURITY.md)).
 
 ## Choose the repository
 
-Each project is a submodule that owns its source, documentation and checks. This workspace owns the
+Each project is a submodule that owns its source, documentation and checks; this workspace owns the
 `make` entry points and the pins. The README [goal router](README.md#choose-a-goal) says which
-project owns a change. Each project's `CONTRIBUTING.md` says how to contribute to it; this page
-covers the workspace.
+project owns a change, and that project's `CONTRIBUTING.md` says how to contribute to it.
 
 ## Make a change
 
@@ -51,22 +50,8 @@ git commit -m "chore(submodules): update player"
 
 `make status` shows every revision; `make sync` moves all projects to the recorded pins.
 
-## Your first change
-
-1. Fix a docs page. `make check` verifies it.
-2. Improve a [wiki](https://raulcorreia7.github.io/bof3-wiki/) page.
-3. Add a Rust test to the tools or the player (`make check-tools`, `make check-player`).
-4. With a disc, match one function in bof3-decomp. Its
-   [README](https://github.com/raulcorreia7/bof3-decomp#readme) and
-   [CONTRIBUTING](https://github.com/raulcorreia7/bof3-decomp/blob/main/CONTRIBUTING.md) show how.
-
 ## License
 
-The workspace is MIT licensed; bof3-decomp is CC0 1.0. A contribution is under the license of the
-repository you change.
+A contribution is under the license of the repository you change (see the README).
 
-## Agent guidance
-
-[AGENTS.md](AGENTS.md) and the `.agents/skills` folders guide coding agents; you do not need them
-to contribute. In them, "maintainer" is the repository owner, who reviews and merges pull requests;
-"owner" is the project that owns a change.
+In agent files, "maintainer" is the repository owner, who reviews and merges pull requests.

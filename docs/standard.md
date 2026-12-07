@@ -17,15 +17,13 @@ Third-party submodules keep their owners' terms and are not changed.
 - **Format & lint.** The formatters and linters run in the gate (`cargo fmt`, `clippy -D warnings`, `clang-format`, `dprint`, `tsc`, `ruff`); one config per repository.
 - **CI.** CI runs the documented checks that need no game media. Maintainers run disc-dependent checks before merging. The workspace checks Markdown and the wiki; each member owns its source checks.
 - **Wiki.** The wiki states specs only: layouts, offsets, values, behavior, limits and sequences. Evidence is `Name (image@0xADDR)`. It names no tool or build step. The one code form is the `c` struct block with its `Source:` link to the decompilation header.
-- **Prose.** READMEs, docs, comments and help text are plain and current: no history, no hedging, no filler.
 - **Commits.** Conventional subjects; no AI attribution or session trailers. `tools/check_pr.py` checks every pull request.
-- **Going public.** History holds nothing the tree may not (filtered or fresh first commit); the owner creates the repository and pushes; the workspace then consumes it as a submodule.
 
 ## Writing
 
 Docs, comments, commit messages and pull requests follow one standard.
 
-- **Current.** Present tense, no history.
+- **Current.** Present tense; no history, hedging or filler.
 - **What, not how.** Say what a thing does and why. The code shows how.
 - **Developer voice.** Write as the game's own programmers would: the game's names (Ryu, the
   Dragon genes, faeries, the fishing minigame) and standard game-development terms (actor, sprite,
