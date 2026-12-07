@@ -79,15 +79,15 @@ build-game: init-game ## Build decomp's game images with Meson.
 
 build-tools: init-tools ## Build bof3 and bof3-edit into build/rust and stage them in bin/.
 	$(MAKE) -C $(TOOLS) build CARGO_TARGET_DIR="$(RUST_DIR)"
-	@sh tools/stage.sh tools
+	@mkdir -p bin && ln -sfn ../$(BUILD_DIR)/rust/release/bof3 bin/bof3 && ln -sfn ../$(BUILD_DIR)/rust/release/bof3-edit bin/bof3-edit
 
 build-player: init-player ## Build the player CLI and terminal interface.
 	$(MAKE) -C $(PLAYER) build-cli CARGO_TARGET_DIR="$(AUDIO_DIR)"
-	@sh tools/stage.sh player
+	@mkdir -p bin $(BUILD_DIR) && cp $(PLAYER)/data/bof3-names.json $(BUILD_DIR)/ && ln -sfn ../$(BUILD_DIR)/audio/release/bof3player bin/bof3player && ln -sfn ../$(BUILD_DIR)/audio/release/bof3player-tui bin/bof3player-tui
 
 build-player-gui: init-player ## Build the graphical player.
 	$(MAKE) -C $(PLAYER) build-gui CARGO_TARGET_DIR="$(AUDIO_DIR)"
-	@sh tools/stage.sh player-gui
+	@mkdir -p bin $(BUILD_DIR) && cp $(PLAYER)/data/bof3-names.json $(BUILD_DIR)/ && ln -sfn ../$(BUILD_DIR)/audio/release/bof3player-gui bin/bof3player-gui
 
 build-status: init-status ## Build the status page.
 	$(MAKE) -C $(STATUS) build
