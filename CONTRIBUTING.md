@@ -26,8 +26,8 @@ pins. The README [goal router](README.md#choose-a-goal) names the project for a 
 
 ## Gate
 
-A workspace change runs `make check`; a member change runs that member's gate, named in the project
-guide the [goal router](README.md#choose-a-goal) links. `make format` formats the shared Markdown,
+A workspace change runs `make check`; a member change runs that member's gate, listed in that
+project's CONTRIBUTING.md (see the [goal router](README.md#choose-a-goal)). `make format` formats the shared Markdown,
 JSON and TOML; `make format CHECK=1` verifies it. Both use the pinned dprint that
 `tools/install/dprint.sh` installs.
 
