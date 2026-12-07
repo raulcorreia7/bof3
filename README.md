@@ -14,9 +14,11 @@ is a fan project, not affiliated with or endorsed by Capcom. *Breath of Fire* is
 ## Requirements
 
 The workspace needs `git` and `make`. `make check` also needs
-[dprint](https://github.com/dprint/dprint/releases/latest) and Node.js 26 (`wiki/.node-version`).
-On Linux x86-64, `bash tools/install/dprint.sh` installs the pinned dprint into `~/.local/bin`; put
-that folder on `PATH`.
+[dprint](https://github.com/dprint/dprint/releases/latest), Python 3.11+, Node.js 26
+(`wiki/.node-version`), and Chrome or Chromium
+([bof3-wiki requirements](https://github.com/raulcorreia7/bof3-wiki#requirements)). On Linux x86-64,
+`bash tools/install/dprint.sh` installs the pinned dprint into `~/.local/bin`; put that folder on
+`PATH`.
 
 `make doctor` reports the missing host tools. Each project's `#requirements` section is the full list.
 
@@ -50,7 +52,7 @@ Put your US disc (the CUE sheet and both BIN tracks) in `decomp/inputs/external/
 
 ```sh
 make setup        # toolchain, disc extraction, Meson
-make build-tools  # the bof3 command the disc steps use
+make build-tools  # stage bin/bof3 and bin/bof3-edit for archives and disc
 make check-game   # check: 428 images match
 make archives     # repack every EMI archive with the built images
 make disc         # disc: all 887 files and both tracks match
@@ -63,8 +65,9 @@ make disc         # disc: all 887 files and both tracks match
 
 `make help` lists them. Each runs `make -C <member> <verb>`: every project folder has the same verbs
 (`help`, `setup`, `build`, `check`, `test`, `format`, `clean`, `distclean`, `doctor`, where they apply) and works
-alone when cloned by itself. `format CHECK=1` only verifies. `clean` keeps the extracted disc, `decomp/.venv`
-and the Rust builds; `distclean` removes them and `make setup` restores them.
+alone when cloned by itself. `format CHECK=1` only verifies. `clean` keeps the extracted disc,
+`decomp/.venv` and the Rust builds; `distclean` removes `decomp/.venv`, Meson, `node_modules`, and
+Rust builds (keeping the extracted disc and toolchains), and `make setup` restores them.
 
 ## Next
 
