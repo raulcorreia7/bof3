@@ -26,7 +26,7 @@ class CheckPr(unittest.TestCase):
 
     def test_rejects_attribution(self):
         for tail in ('Co-authored-by: A <a@b>', '🤖 Generated with a tool', 'https://claude.ai/code/session_1',
-                     'Written by the DeepSeek lanes.', 'Codex ran it.'):
+                     'Written by DeepSeek.', 'Codex ran it.'):
             self.assertTrue(check_pr.problems('fix: x', BODY + tail), tail)
 
     def test_allows_file_names_and_ordinary_words(self):

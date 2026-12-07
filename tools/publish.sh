@@ -8,7 +8,6 @@
 set -eu
 
 repo=raulcorreia7/bof3-status
-state_dir=${BOF3_SWARM:-$HOME/.cache/bof3-swarm}
 root=$(cd "$(dirname "$0")/.." && pwd)
 wt=$root/.worktrees/status-publish
 force=
@@ -87,7 +86,5 @@ total=${counts#* }
 
 gh release upload progress build/report.json --clobber -R "$repo" >/dev/null
 gh workflow run deploy.yml -R "$repo"
-mkdir -p "$state_dir"
-printf '%s\n' "$counts" >"$state_dir/published"
 printf 'publish: %s/%s game functions matched, report from %s\n' "$matched" "$total" "$main"
 printf 'publish: deploy started: https://github.com/%s/actions/workflows/deploy.yml\n' "$repo"

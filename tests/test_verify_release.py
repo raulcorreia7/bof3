@@ -6,7 +6,6 @@ import tempfile
 import unittest
 
 HELPER = Path(os.environ.get('RELEASE_HELPER', Path(__file__).resolve().parents[1] / 'tools/verify-release.sh'))
-LIB = Path(__file__).resolve().parents[1] / 'tools/lib.sh'
 IMAGE = 'check: 428 images match'
 DISC = 'disc: all 887 files and both tracks match'
 
@@ -14,11 +13,10 @@ DISC = 'disc: all 887 files and both tracks match'
 class ReleaseProof(unittest.TestCase):
     def run_case(self, *, good=False, fail='', image=IMAGE, disc=DISC):
         with tempfile.TemporaryDirectory() as name:
-            # The helper runs from the workspace tools/ beside lib.sh, inside a decomp worktree.
+            # The helper runs from the workspace tools/ inside a decomp worktree.
             root, work = Path(name) / 'root', Path(name) / 'wt'
             (root / 'tools').mkdir(parents=True)
             (root / 'tools/verify-release.sh').write_bytes(HELPER.read_bytes())
-            (root / 'tools/lib.sh').write_bytes(LIB.read_bytes())
             (work / 'build/meson').mkdir(parents=True)
             (work / 'tools').mkdir()
             (work / 'bin').mkdir()

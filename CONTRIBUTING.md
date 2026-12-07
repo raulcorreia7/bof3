@@ -6,9 +6,9 @@ privately ([SECURITY.md](SECURITY.md)).
 
 ## Choose the repository
 
-Each project is a submodule that owns its source, documentation and checks; this workspace owns the
-`make` entry points and the pins. The README [goal router](README.md#choose-a-goal) says which
-project owns a change, and that project's `CONTRIBUTING.md` says how to contribute to it.
+Each project owns its source, docs and checks; this workspace owns the `make` entry points and the
+pins. The README [goal router](README.md#choose-a-goal) names the project for a change; its
+`CONTRIBUTING.md` says how to contribute.
 
 ## Make a change
 
