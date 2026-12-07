@@ -68,16 +68,12 @@ and the Rust builds; `distclean` removes them and `make setup` restores them.
 
 ## Next
 
-- [CONTRIBUTING.md](CONTRIBUTING.md): branch, gate, commit and pull request flow; also the
-  [code of conduct](CODE_OF_CONDUCT.md) and [security policy](SECURITY.md).
+- [CONTRIBUTING.md](CONTRIBUTING.md): branch, gate and pull request flow; questions go to
+  [GitHub Discussions](https://github.com/raulcorreia7/bof3/discussions), bugs to the repository that owns the code.
+  Also the [code of conduct](CODE_OF_CONDUCT.md) and [security policy](SECURITY.md).
 - [AGENTS.md](AGENTS.md): rules for coding agents.
 - [Project standard](docs/standard.md): the bar every project meets and the writing rules.
 - [Wiki](https://raulcorreia7.github.io/bof3-wiki/): game and file-format specifications.
-
-## Where to ask
-
-Ask in [GitHub Discussions](https://github.com/raulcorreia7/bof3/discussions). Report bugs as issues
-in the repository that owns the code.
 
 ## License
 

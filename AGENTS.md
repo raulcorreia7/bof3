@@ -8,4 +8,3 @@ checks it out.
 - A decomp release needs an uncached image check, consistent markers, every `MATCH` of the parent pin
   kept and a disc rebuild that matches every file and both tracks. `tools/verify-release.sh` proves
   it; nothing publishes after a failed gate.
-- `tools/consolidate.sh` verifies decomp `main`, publishes its report and opens the pin pull request.
