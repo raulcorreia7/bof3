@@ -13,9 +13,9 @@ summary() {
     grep -Ex "$1" "$log" || { echo "verify-release: missing retail comparison in $log" >&2; exit 1; }
 }
 
-run check env BOF3_CC_CACHE=0 meson compile -C build/meson check
+run check env BOF3_CC_CACHE=0 cmake --build build/cmake --target check
 summary 'check: [1-9][0-9]* images match'
 run markers python3 tools/check_markers.py
 run matches python3 tools/check_matches.py "$1" HEAD
-run disc meson compile -C build/meson disc
+run disc cmake --build build/cmake --target disc
 summary 'disc: all [1-9][0-9]* files and both tracks match'

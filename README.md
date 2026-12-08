@@ -51,7 +51,7 @@ Start in the project that owns the goal; its README holds the requirements and s
 Put your US disc (the CUE sheet and both BIN tracks) in `decomp/inputs/external/`, then:
 
 ```sh
-make setup        # toolchain, disc extraction, Meson
+make setup        # toolchain, disc extraction, CMake
 make build-tools  # stage bin/bof3 and bin/bof3-edit for archives and disc
 make check-game   # check: 428 images match
 make archives     # repack every EMI archive with the built images
@@ -66,7 +66,7 @@ make disc         # disc: all 887 files and both tracks match
 `make help` lists them. Each runs `make -C <member> <verb>`: every project folder has the same verbs
 (`help`, `setup`, `build`, `check`, `test`, `format`, `clean`, `distclean`, `doctor`, where they apply) and works
 alone when cloned by itself. `format CHECK=1` only verifies. `clean` keeps the extracted disc,
-`decomp/.venv` and the Rust builds; `distclean` removes `decomp/.venv`, Meson, `node_modules`, and
+`decomp/.venv` and the Rust builds; `distclean` removes `decomp/.venv`, CMake, `node_modules`, and
 Rust builds (keeping the extracted disc and toolchains), and `make setup` restores them.
 
 ## Next
