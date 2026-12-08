@@ -15,7 +15,7 @@ summary() {
 
 run check env BOF3_CC_CACHE=0 cmake --build build/cmake --target check
 summary 'check: [1-9][0-9]* images match'
-run markers python3 tools/check_markers.py
-run matches python3 tools/check_matches.py "$1" HEAD
+run markers python3 tools/checks/markers.py
+run matches python3 tools/checks/matches.py "$1" HEAD
 run disc cmake --build build/cmake --target disc
 summary 'disc: all [1-9][0-9]* files and both tracks match'
