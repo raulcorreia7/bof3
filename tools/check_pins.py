@@ -1,9 +1,8 @@
 """Fail when a changed workspace gitlink names a commit that is not on its member's main."""
 import argparse
-import os
-from pathlib import Path
 import re
 import subprocess
+from pathlib import Path
 
 REMOTE = re.compile(r'https://github\.com/(raulcorreia7/[A-Za-z0-9_.-]+?)(?:\.git)?')
 
