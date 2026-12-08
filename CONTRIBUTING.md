@@ -7,7 +7,7 @@ privately ([SECURITY.md](SECURITY.md)).
 ## Choose the repository
 
 Each project owns its source, docs and checks; this workspace owns the `make` entry points and the
-pins. The README [goal router](README.md#choose-a-goal) names the project for a change; its
+pins. The README [goal router](README.md#where-to-start) names the project for a change; its
 `CONTRIBUTING.md` says how to contribute.
 
 ## Make a change
@@ -27,7 +27,7 @@ pins. The README [goal router](README.md#choose-a-goal) names the project for a 
 ## Gate
 
 A workspace change runs `make check`; a member change runs that member's gate, listed in that
-project's CONTRIBUTING.md (see the [goal router](README.md#choose-a-goal)). `make format` formats the shared Markdown,
+project's CONTRIBUTING.md (see the [goal router](README.md#where-to-start)). `make format` formats the shared Markdown,
 JSON and TOML; `make format CHECK=1` verifies it. Both use the pinned dprint that
 `tools/install/dprint.sh` installs.
 

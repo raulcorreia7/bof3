@@ -1,4 +1,4 @@
-"""Offline release checks: a throwaway Git worktree with a local `public` remote; no disc, network or publishing."""
+"""Offline release checks: a throwaway Git worktree; no disc, network or publishing."""
 import os
 from pathlib import Path
 import subprocess
@@ -27,9 +27,6 @@ class ReleaseProof(unittest.TestCase):
             subprocess.run([*git, 'commit', '-qm', 'pin'], check=True)
             pin = subprocess.check_output([*git, 'rev-parse', 'HEAD'], text=True).strip()
             subprocess.run([*git, 'commit', '-q', '--allow-empty', '-m', 'main'], check=True)
-            subprocess.run(['git', 'clone', '-q', '--bare', str(work), str(Path(name) / 'public.git')], check=True)
-            subprocess.run([*git, 'remote', 'add', 'public', str(Path(name) / 'public.git')], check=True)
-            subprocess.run([*git, 'fetch', '-q', 'public'], check=True)
             cmake = work / 'bin/cmake'
             cmake.write_text('''#!/bin/sh
 case "$*" in

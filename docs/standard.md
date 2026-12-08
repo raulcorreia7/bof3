@@ -8,7 +8,7 @@ Third-party submodules keep their owners' terms and are not changed.
 - **Clean clone.** One documented command builds and tests it from a fresh clone; nothing reaches outside the repository except declared submodules and pinned tools (install pins and lock files).
 - **README.** What it is, how to build, run and test, runnable examples; links only to files in the repository or to public URLs. A repository that can be public carries the notice below.
 - **Notice.** A fan project, not affiliated with or endorsed by Capcom; Breath of Fire is a Capcom trademark; no game data is included; bring your own disc.
-- **License.** `LICENSE` at the root and in each package that ships alone. bof3-decomp uses CC0 1.0; the workspace, tools, status site and player use MIT. Manifest license fields match; dependencies are checked with `cargo deny` or the language's equivalent.
+- **License.** `LICENSE` at the root and in each package that ships alone. bof3-decomp uses CC0 1.0; the workspace, tools, status site, wiki and player use MIT. Manifest license fields match; dependencies are checked with `cargo deny` or the language's equivalent.
 - **Game data.** No retail bytes, retail text, or extracted assets in the tree or its history; tests that need the disc skip without it; fixtures are synthetic.
 - **Tools.** `--help` with a one-line purpose, every switch and its default, and runnable examples; the same switch names across commands (`-i/--input`, `-o/--output`, `--list`, `--json`, `-q`); errors say what failed and the next action.
 - **Speed.** Every tool and gate step is fast and light: a no-change run is near instant and work scales with what changed (Ninja and Cargo dependency tracking, content-hash caches). A slow step is a bug; measure it with `time` before changing it.
@@ -56,7 +56,7 @@ orbiting effect one step around its battler and ages its timers."
 Anything else is deleted: a comment that retells the code, its history, the evidence, the tools, a
 rationale, or a section banner. A doc comment on a public item states its contract (what it returns,
 when it fails, its units) in one line where one line does. This holds for C, Rust, TypeScript, shell
-and YAML. Evidence for a name goes in the commit body, and in `config/symbols.toml` `source` for
+and YAML. Evidence for a name goes in the commit body, and in `config/symbols/<image>.toml` `source` for
 decomp names.
 
 Standing exceptions: legal text, tool directives and `@bug`. The decomp exceptions (`FAKE:` notes
