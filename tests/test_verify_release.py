@@ -18,7 +18,7 @@ class ReleaseProof(unittest.TestCase):
             (root / 'tools').mkdir(parents=True)
             (root / 'tools/verify-release.sh').write_bytes(HELPER.read_bytes())
             (work / 'build/cmake').mkdir(parents=True)
-            (work / 'tools').mkdir()
+            (work / 'tools/checks').mkdir(parents=True)
             (work / 'bin').mkdir()
             git = ['git', '-C', str(work), '-c', 'user.name=t', '-c', 'user.email=t@t']
             subprocess.run(['git', 'init', '-q', '-b', 'main', str(work)], check=True)
@@ -42,7 +42,7 @@ test "$step" != "$FAIL"
 ''')
             cmake.chmod(0o755)
             for step, args in [('markers', []), ('matches', [pin, 'HEAD'])]:
-                script = work / 'tools' / f'check_{step}.py'
+                script = work / 'tools/checks' / f'{step}.py'
                 script.write_text('#!/usr/bin/env python3\nimport os,sys\n'
                                   f'assert sys.argv[1:] == {args!r}\n'
                                   f'with open("calls", "a") as f: print({step!r},file=f)\n'

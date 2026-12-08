@@ -46,11 +46,23 @@ jobs:
       - name: Cache documentation tools
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ~/.local/bin/dprint
-          key: dprint-${{ runner.os }}-${{ hashFiles('tools/install/dprint.sh') }}
+          path: |
+            ~/.local/bin/dprint
+            ~/.local/bin/lychee
+          key: docs-tools-${{ runner.os }}-${{ hashFiles('tools/install/dprint.sh') }}-lychee-0.24.2
       - name: Install documentation tools
         run: |
           bash tools/install/dprint.sh
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          BIN="$HOME/.local/bin"
+          # The wiki's link check needs lychee; same release and checksum as the wiki's own workflow.
+          if [ ! -x "$BIN/lychee" ]; then
+            tmp=$(mktemp -d)
+            curl -fsSL -o "$tmp/lychee.tar.gz" \
+              "https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-x86_64-unknown-linux-gnu.tar.gz"
+            echo "1f4e0ef7f6554a6ed33dd7ac144fb2e1bbed98598e7af973042fc5cd43951c9a  $tmp/lychee.tar.gz" | sha256sum -c -
+            tar -xzf "$tmp/lychee.tar.gz" -C "$BIN" --strip-components=1 lychee-x86_64-unknown-linux-gnu/lychee
+            rm -rf "$tmp"
+          fi
+          echo "$BIN" >> "$GITHUB_PATH"
       - name: Check shared documentation through Make
         run: make check
