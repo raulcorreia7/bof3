@@ -65,7 +65,7 @@ status: ## Show root and nested submodule revisions.
 sync: ## Move all members and nested tools to their pins.
 	@sh tools/submodules.sh sync
 
-setup: init-game ## Install the decomp toolchain, extract the disc, configure Meson.
+setup: init-game ## Install the decomp toolchain, extract the disc, configure CMake.
 	$(GAME) setup SETUP_ARGS="$(SETUP_ARGS)"
 
 doctor: ## Report the missing host tools.
@@ -74,7 +74,7 @@ doctor: ## Report the missing host tools.
 build: ## Build the game, tools, both players and the status page (not the wiki).
 	$(MAKE) $(if $(filter -j%,$(MAKEFLAGS)),,-j$(JOBS)) JOBS=$(JOBS) build-tools build-player build-player-gui build-game build-status
 
-build-game: init-game ## Build decomp's game images with Meson.
+build-game: init-game ## Build decomp's game images with CMake.
 	$(GAME) build
 
 build-tools: init-tools ## Build bof3 and bof3-edit into build/rust and stage them in bin/.
@@ -157,7 +157,7 @@ clean: ## Remove build output of the game, status and wiki; keep the disc, venv 
 	@for m in $(DECOMP) $(STATUS) $(WIKI); do [ ! -f $$m/Makefile ] || $(MAKE) -C $$m clean; done
 	rm -rf $(BUILD_DIR)/extract $(BUILD_DIR)/rust/tmp tools/__pycache__ tests/__pycache__
 
-distclean: clean ## Also remove Meson, the venvs, node_modules and the Rust builds.
+distclean: clean ## Also remove CMake, the venvs, node_modules and the Rust builds.
 	@for m in $(DECOMP) $(STATUS) $(WIKI); do [ ! -f $$m/Makefile ] || $(MAKE) -C $$m distclean; done
 	@[ ! -f $(TOOLS)/Makefile ] || $(MAKE) -C $(TOOLS) distclean CARGO_TARGET_DIR="$(RUST_DIR)"
 	@[ ! -f $(PLAYER)/Makefile ] || $(MAKE) -C $(PLAYER) distclean CARGO_TARGET_DIR="$(AUDIO_DIR)"

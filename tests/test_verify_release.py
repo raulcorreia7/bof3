@@ -17,7 +17,7 @@ class ReleaseProof(unittest.TestCase):
             root, work = Path(name) / 'root', Path(name) / 'wt'
             (root / 'tools').mkdir(parents=True)
             (root / 'tools/verify-release.sh').write_bytes(HELPER.read_bytes())
-            (work / 'build/meson').mkdir(parents=True)
+            (work / 'build/cmake').mkdir(parents=True)
             (work / 'tools').mkdir()
             (work / 'bin').mkdir()
             git = ['git', '-C', str(work), '-c', 'user.name=t', '-c', 'user.email=t@t']
@@ -30,17 +30,17 @@ class ReleaseProof(unittest.TestCase):
             subprocess.run(['git', 'clone', '-q', '--bare', str(work), str(Path(name) / 'public.git')], check=True)
             subprocess.run([*git, 'remote', 'add', 'public', str(Path(name) / 'public.git')], check=True)
             subprocess.run([*git, 'fetch', '-q', 'public'], check=True)
-            meson = work / 'bin/meson'
-            meson.write_text('''#!/bin/sh
+            cmake = work / 'bin/cmake'
+            cmake.write_text('''#!/bin/sh
 case "$*" in
- 'compile -C build/meson check') test "$BOF3_CC_CACHE" = 0 || exit 98; step=images; echo "$IMAGE";;
- 'compile -C build/meson disc') step=disc; echo "$DISC";;
+ '--build build/cmake --target check') test "$BOF3_CC_CACHE" = 0 || exit 98; step=images; echo "$IMAGE";;
+ '--build build/cmake --target disc') step=disc; echo "$DISC";;
  *) exit 99;;
 esac
 echo "$step" >> calls
 test "$step" != "$FAIL"
 ''')
-            meson.chmod(0o755)
+            cmake.chmod(0o755)
             for step, args in [('markers', []), ('matches', [pin, 'HEAD'])]:
                 script = work / 'tools' / f'check_{step}.py'
                 script.write_text('#!/usr/bin/env python3\nimport os,sys\n'

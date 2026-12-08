@@ -12,7 +12,7 @@ Third-party submodules keep their owners' terms and are not changed.
 - **Game data.** No retail bytes, retail text, or extracted assets in the tree or its history; tests that need the disc skip without it; fixtures are synthetic.
 - **Tools.** `--help` with a one-line purpose, every switch and its default, and runnable examples; the same switch names across commands (`-i/--input`, `-o/--output`, `--list`, `--json`, `-q`); errors say what failed and the next action.
 - **Speed.** Every tool and gate step is fast and light: a no-change run is near instant and work scales with what changed (Ninja and Cargo dependency tracking, content-hash caches). A slow step is a bug; measure it with `time` before changing it.
-- **Build.** bof3-decomp builds natively with Meson and Ninja; Rust projects use Cargo and the site uses npm. The workspace `Makefile` only forwards to them.
+- **Build.** bof3-decomp builds natively with CMake and Ninja; Rust projects use Cargo and the site uses npm. The workspace `Makefile` only forwards to them.
 - **Test output.** Artifacts for manual inspection go under the build folder: Rust integration tests use `CARGO_TARGET_TMPDIR`; other builds use a per-test folder under the build folder. Nothing is written into the source tree.
 - **Format & lint.** The formatters and linters run in the gate (`cargo fmt`, `clippy -D warnings`, `clang-format`, `dprint`, `tsc`, `ruff`); one config per repository.
 - **CI.** CI runs the documented checks that need no game media. Maintainers run disc-dependent checks before merging. The workspace checks Markdown and the wiki; each member owns its source checks.

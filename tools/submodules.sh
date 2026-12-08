@@ -11,7 +11,7 @@ usage() {
 
 init() {
     case "$1" in
-        game)   path=decomp; marker=meson.build ;;
+        game)   path=decomp; marker=CMakeLists.txt ;;
         player) path=player; marker=Cargo.toml ;;
         status) path=status; marker=package.json ;;
         wiki)   path=wiki; marker=package.json ;;
