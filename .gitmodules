@@ -10,3 +10,6 @@
 [submodule "wiki"]
 	path = wiki
 	url = https://github.com/raulcorreia7/bof3-wiki.git
+[submodule "port"]
+	path = port
+	url = https://github.com/raulcorreia7/bof3-decomp-port.git

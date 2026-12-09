@@ -31,7 +31,7 @@ JOBS := $(or $(JOBS),$(DEFAULT_JOBS))
 
 GAME = $(MAKE) -C $(DECOMP) JOBS=$(JOBS) BOF3_CLI=$(BOF3_CLI)
 
-.PHONY: help status sync init-game init-tools init-player init-status init-wiki setup doctor \
+.PHONY: help status sync init-game init-tools init-port init-player init-status init-wiki setup doctor \
   build build-game build-tools build-player build-player-gui build-status build-wiki \
   check check-all check-game check-game-free check-tools check-player check-status check-wiki \
   test format clean distclean verify-disc archives disc verify progress publish
@@ -48,6 +48,9 @@ init-game: ## Clone decomp at its pinned commit.
 
 init-tools: ## Clone decomp and its nested bof3-tools.
 	@sh tools/submodules.sh init tools
+
+init-port: ## Clone the native port (its own decomp pin stays uninitialised until its build asks).
+	@sh tools/submodules.sh init port
 
 init-player: ## Clone the player.
 	@sh tools/submodules.sh init player

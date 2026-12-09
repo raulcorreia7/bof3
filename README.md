@@ -25,6 +25,7 @@ flowchart TB
     wiki["bof3-wiki (game & format specs)"]
 
     root --> decomp
+    root --> port
     root --> player
     root --> status
     root --> wiki
@@ -87,7 +88,7 @@ make help
 
 Clone without `--recurse-submodules`: each member folder starts empty until you initialize it.
 `make init-<name>` checks out one project at its pinned commit, with `<name>` one of `game`,
-`tools`, `player`, `status`, or `wiki`. `make init-tools` initializes `decomp` first because
+`tools`, `port`, `player`, `status`, or `wiki`. `make init-tools` initializes `decomp` first because
 `bof3-tools` lives inside it. Every build and check target runs the `init` it needs.
 
 ## From a disc to a matching disc

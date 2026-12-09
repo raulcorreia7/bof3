@@ -5,13 +5,14 @@ set -eu
 cd "$(dirname "$0")/.."
 
 usage() {
-    echo 'usage: sh tools/submodules.sh status|sync|init game|tools|player|status|wiki' >&2
+    echo 'usage: sh tools/submodules.sh status|sync|init game|tools|port|player|status|wiki' >&2
     exit 2
 }
 
 init() {
     case "$1" in
         game)   path=decomp; marker=CMakeLists.txt ;;
+        port)   path=port; marker=CMakePresets.json ;;
         player) path=player; marker=Cargo.toml ;;
         status) path=status; marker=package.json ;;
         wiki)   path=wiki; marker=package.json ;;
