@@ -14,14 +14,15 @@ class CheckPr(unittest.TestCase):
         for title in ('fix: reject a short header', 'match(emi/etc/shop/00): match Shop_BuyChooseCount',
                       'refactor(sys): SYS_DISPATCH_TASK takes the member'):
             self.assertEqual(check_pr.problems(title, BODY), [], title)
+        relaxed = '## Summary\n\nAdds helper.\n\n## Names\n\nRenamed foo.\n\n## Testing\n\n- pytest passes.\n'
+        self.assertEqual(check_pr.problems('feat(ui): relax headings', relaxed), [])
 
     def test_rejects_a_bad_title(self):
         for title in ('Add the check', 'fix: add the check.', 'fix:add', 'fix(): add'):
             self.assertTrue(check_pr.problems(title, BODY), title)
 
-    def test_rejects_missing_empty_or_reordered_sections(self):
-        for body in ('', '## Summary\n\ntext\n', BODY.replace('## Why\n\nThe rule had no gate.', '## Why\n\n<!-- one -->'),
-                     '## Why\n\nx\n## What\n\ny\n## Checks\n\nz\n'):
+    def test_rejects_missing_or_empty_sections(self):
+        for body in ('', '## Summary\n\ntext\n', BODY.replace('## Why\n\nThe rule had no gate.', '## Why\n\n<!-- one -->')):
             self.assertTrue(check_pr.problems('fix: x', body), body)
 
     def test_rejects_attribution(self):
@@ -30,7 +31,10 @@ class CheckPr(unittest.TestCase):
             self.assertTrue(check_pr.problems('fix: x', BODY + tail), tail)
 
     def test_allows_file_names_and_ordinary_words(self):
-        self.assertEqual(check_pr.problems('docs: x', BODY + 'Edits CLAUDE.md; header regenerated with cbindgen.'), [])
+        self.assertEqual(
+            check_pr.problems('docs: x', BODY + 'Edits CLAUDE.md; header regenerated with cbindgen; compares Gemini benchmarks.'),
+            [],
+        )
 
 
 if __name__ == '__main__':

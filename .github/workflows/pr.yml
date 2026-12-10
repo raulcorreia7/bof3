@@ -10,8 +10,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: pr-title-and-body-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: pr-title-and-body-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   title-and-body:

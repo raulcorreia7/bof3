@@ -13,6 +13,8 @@
   ],
   "excludes": [
     "decomp",
+    "port",
+    "bof3-tools",
     "status",
     "player",
     "wiki",
