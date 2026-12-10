@@ -23,20 +23,12 @@ jobs:
           persist-credentials: false
       - name: Check scripts and a fresh workspace
         run: |
-          sh -n tools/submodules.sh
           make help
           make status
           make clean
+          test ! -e .gitmodules
           test ! -e meson.build
-      - name: Check that changed pins are on their member's main
-        if: github.event_name == 'pull_request'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          BASE_REF: ${{ github.base_ref }}
-        run: |
-          git fetch --no-tags --depth=1 origin "$BASE_REF"
-          python3 tools/check_pins.py FETCH_HEAD HEAD
-      - name: Initialize the wiki submodule
+      - name: Clone the wiki checkout
         run: make init-wiki
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:

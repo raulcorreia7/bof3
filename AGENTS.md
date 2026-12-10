@@ -1,6 +1,8 @@
 # Agent guide
 
-Each member (`decomp/`, `decomp/tools/bof3-tools/`, `player/`, `status/`, `wiki/`) is a submodule with its own `AGENTS.md`, gate, and commits. Work in the member that owns the change (`make init-<name>` checks it out).
+Each member (`decomp/`, `port/`, `bof3-tools/`, `player/`, `status/`, `wiki/`) is a standalone
+Git repository checked out into this workspace on its own branch (`make init-<name>` or
+`python3 tools/workspace.py init`). Work in the repository that owns the change.
 
-- Preserve unrelated work and existing submodule pins.
+- Preserve unrelated work and uncommitted local changes (`make sync` skips dirty checkouts).
 - Never publish a decomp release if `tools/verify-release.sh` (`make verify`) fails.

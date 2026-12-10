@@ -6,14 +6,15 @@ privately ([SECURITY.md](SECURITY.md)).
 
 ## Choose the repository
 
-Each project owns its source, docs and checks; this workspace owns the `make` entry points and the
-pins. The README [goal router](README.md#where-to-start) names the project for a change; its
-`CONTRIBUTING.md` says how to contribute.
+Each project owns its source, docs and checks; this workspace owns the `make` entry points,
+workspace sync scripts and shared GitHub Actions workflows. The README
+[goal router](README.md#where-to-start) names the project for a change; its `CONTRIBUTING.md` says
+how to contribute.
 
 ## Make a change
 
-1. Initialize the project (`make init-game`, `make init-player` and so on).
-2. Create a branch in that project. A submodule can sit at a detached commit:
+1. Clone the project (`make init-game`, `make init-port`, `make init-player` and so on).
+2. Create a branch in that project:
 
    ```sh
    git -C decomp switch -c my-change
@@ -27,9 +28,9 @@ pins. The README [goal router](README.md#where-to-start) names the project for a
 ## Gate
 
 A workspace change runs `make check`; a member change runs that member's gate, listed in that
-project's CONTRIBUTING.md (see the [goal router](README.md#where-to-start)). `make format` formats the shared Markdown,
-JSON and TOML; `make format CHECK=1` verifies it. Both use the pinned dprint that
-`tools/install/dprint.sh` installs.
+project's CONTRIBUTING.md (see the [goal router](README.md#where-to-start)). `make format` formats
+the shared Markdown, JSON and TOML; `make format CHECK=1` verifies it. Both use the pinned dprint
+that `tools/install/dprint.sh` installs.
 
 ## What never lands
 
@@ -37,18 +38,10 @@ Disc tracks, extracted game data, compiled game images, PsyQ objects, build outp
 stay outside Git. Commit source and synthetic fixtures only. Change generated files through their
 generator. Do not submit code you did not write or cannot license.
 
-## Update the pins
+## Syncing checkouts
 
-Change a pin only after the project's commit is on its `main`. The tools pin lives in bof3-decomp
-(`decomp/tools/bof3-tools`).
-
-```sh
-git submodule update --remote --merge -- player   # or decomp, status, wiki
-git add player
-git commit -m "chore(submodules): update player"
-```
-
-`make status` shows every revision; `make sync` moves all projects to the recorded pins.
+Each member repository stays on its own `main` branch with zero submodule pins. `make status` shows
+every checkout's branch, commit and cleanliness; `make sync` fast-forwards clean checkouts.
 
 ## License
 

@@ -1,3 +1,11 @@
+# Cloned sibling member checkouts (zero-submodule workspace)
+/decomp/
+/port/
+/bof3-tools/
+/player/
+/status/
+/wiki/
+
 # Build artifacts
 build/
 dist/
