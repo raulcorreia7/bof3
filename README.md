@@ -14,36 +14,6 @@ point.
 sheet and both BIN tracks). This is a fan project, not affiliated with or endorsed by Capcom.
 *Breath of Fire* is a Capcom trademark.
 
-## Ecosystem & Doom-Lineage Tiers
-
-| Tier          | Doom Equivalent         | Repository / Binary                                                                            | Contract                                                                                              |
-| ------------- | ----------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| **Vanilla**   | Original DOS `DOOM.EXE` | [bof3-decomp](https://github.com/raulcorreia7/bof3-decomp) (`TARGET_PSX=1`)                    | Retail PS1 `SLUS-00422` 428/428 byte-matching oracle + portable C library (`native_game`)             |
-| **Chocolate** | Chocolate Doom          | `bof3-chocolate` (in [bof3-decomp-port](https://github.com/raulcorreia7/bof3-decomp-port))     | Minimal, hardware-faithful frontend (`320x240`, `128/105` PAR, RGB555, `59.826 Hz`, zero extras)      |
-| **Crispy**    | Crispy Doom             | `bof3 --tier crispy` (in [bof3-decomp-port](https://github.com/raulcorreia7/bof3-decomp-port)) | Faithful 1x PS1 visuals/audio + minimal host comfort (overlay, save states, rewind, remapping)        |
-| **Enhanced**  | Woof! / DSDA-Doom       | `bof3` (in [bof3-decomp-port](https://github.com/raulcorreia7/bof3-decomp-port))               | Full native port (HD res, shaders, widescreen, 24-bit color, boosters, sim suite; `--vanilla` parity) |
-| **Revamp**    | GZDoom / OpenMW         | `bof3-revamp` *(planned modern line)*                                                          | C++23 + SDL3 / `SDL_GPU` + EnTT + Luau + `.b3pak` cooker (drops PS1 2 MiB limits)                     |
-
-```mermaid
-flowchart TB
-    root["bof3 (portal, shared CI & workspace.py)"]
-    decomp["bof3-decomp (Vanilla oracle: 428/428 C89 + native_game)"]
-    port["bof3-decomp-port (Chocolate + Crispy + Enhanced PC ports)"]
-    tools["bof3-tools (Rust disc, archive & asset CLI)"]
-    player["bof3-player (PS1 music & sound player)"]
-    status["bof3-status (live progress site)"]
-    wiki["bof3-wiki (game & format specs)"]
-
-    root -. "clones & syncs" .-> decomp
-    root -. "clones & syncs" .-> port
-    root -. "clones & syncs" .-> tools
-    root -. "clones & syncs" .-> player
-    root -. "clones & syncs" .-> status
-    root -. "clones & syncs" .-> wiki
-    decomp -. "portable C (TARGET_PSX=0)" .-> port
-    decomp -. "progress report" .-> status
-```
-
 ## Where to start
 
 Pick the repository that matches what you want to do.
