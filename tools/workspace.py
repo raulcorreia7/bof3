@@ -8,6 +8,7 @@ import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import urlsplit
 
 
 @dataclass(frozen=True)
@@ -107,6 +108,41 @@ def _git_out(repo: Path, *args: str) -> str:
     return subprocess.check_output(["git", "-C", str(repo), *args], text=True).strip()
 
 
+def _main_upstream_remote(repo: Path) -> str | None:
+    remote = _git_out(repo, "config", "--get", "branch.main.remote")
+    merge_refs = _git_out(repo, "config", "--get-all", "branch.main.merge").splitlines()
+    upstream = _git_out(repo, "rev-parse", "--symbolic-full-name", "@{upstream}")
+    if merge_refs != ["refs/heads/main"] or upstream != f"refs/remotes/{remote}/main":
+        return None
+    return remote
+
+
+def _remote_identity(url: str) -> tuple[str, str]:
+    if url.startswith("git@") and ":" in url:
+        host, path = url.split("@", 1)[1].split(":", 1)
+    elif "://" in url:
+        parsed = urlsplit(url)
+        if parsed.scheme == "file":
+            return ("path", str(Path(parsed.path).resolve()))
+        host, path = parsed.hostname or "", parsed.path
+    else:
+        return ("path", str(Path(url).expanduser().resolve()))
+    return (host.lower(), path.removesuffix(".git").rstrip("/").lower())
+
+
+def _allowed_symlink(root: Path, member: Member, dest: Path, remote: str) -> bool:
+    if member.name != "port":
+        return False
+    expected = (root.resolve().parent / "bof3-decomp-port").resolve()
+    if dest.resolve() != expected:
+        return False
+    try:
+        remote_url = _git_out(dest, "remote", "get-url", remote)
+    except subprocess.CalledProcessError:
+        return False
+    return _remote_identity(remote_url) == _remote_identity(member.url)
+
+
 def init_members(
     root: Path,
     names: list[str],
@@ -138,6 +174,7 @@ def sync_members(
 ) -> tuple[list[str], list[str]]:
     updated: list[str] = []
     skipped: list[str] = []
+    synced_paths: dict[Path, str] = {}
     for member in resolve_members(names):
         dest = member_path(root, member)
         if not is_checked_out(root, member):
@@ -147,6 +184,48 @@ def sync_members(
         if dirty:
             skipped.append(f"{member.name}: dirty working tree")
             continue
+        branch = _git_out(dest, "rev-parse", "--abbrev-ref", "HEAD")
+        if branch == "HEAD":
+            skipped.append(f"{member.name}: detached HEAD")
+            continue
+        if branch != "main":
+            skipped.append(f"{member.name}: on branch {branch}")
+            continue
+        try:
+            remote = _main_upstream_remote(dest)
+        except subprocess.CalledProcessError:
+            skipped.append(f"{member.name}: no upstream")
+            continue
+        if remote is None:
+            skipped.append(f"{member.name}: upstream does not target refs/heads/main")
+            continue
+        if dest.is_symlink() and not _allowed_symlink(root, member, dest, remote):
+            skipped.append(
+                f"{member.name}: checkout symlink is not the expected repository"
+            )
+            continue
+        resolved_dest = dest.resolve()
+        if resolved_dest in synced_paths:
+            skipped.append(
+                f"{member.name}: same checkout as {synced_paths[resolved_dest]}"
+            )
+            continue
+        try:
+            counts = _git_out(
+                dest, "rev-list", "--left-right", "--count", "HEAD...@{upstream}"
+            ).split()
+        except subprocess.CalledProcessError:
+            skipped.append(f"{member.name}: upstream commit is unavailable")
+            continue
+        if len(counts) != 2 or not all(value.isdecimal() for value in counts):
+            skipped.append(f"{member.name}: could not compare upstream history")
+            continue
+        if int(counts[0]) > 0:
+            skipped.append(
+                f"{member.name}: local history is not a fast-forward of upstream"
+            )
+            continue
+        synced_paths[resolved_dest] = member.name
         runner(["git", "-C", str(dest), "pull", "--ff-only"], check=True)
         if member.submodules:
             runner(

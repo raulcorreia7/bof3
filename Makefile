@@ -41,7 +41,7 @@ help: ## List the targets (default).
 	@echo "BOF3 workspace front door: $(CURDIR)"
 	@awk -F':.*## ' '/^[a-z-]+:.*## /{printf "  %-16s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 	@echo "Variables: JOBS=N (parallel jobs), SETUP_ARGS=... (setup.sh options, default --dev), CHECK=1 (format: verify only), BOF3_CLI=<path> (the bof3 command)."
-	@echo "From a disc to a matching disc: setup, build-tools, check-game, archives, disc; or verify for all of it."
+	@echo "From a disc to a matching disc: setup, build-tools, check-game, archives, disc; or verify PREVIOUS_PIN=<accepted-decomp-revision> for all of it."
 
 init-all: ## Clone all missing member repositories onto main.
 	@python3 tools/workspace.py init all
@@ -153,8 +153,10 @@ archives: build-tools ## Repack every EMI archive with the built images in place
 disc: build-tools ## Rebuild the disc in decomp/build/disc-rebuild; compare every file and both tracks.
 	$(GAME) disc
 
-verify: build-tools ## All of it: uncached image check, markers, kept matches, disc rebuild.
-	cd $(DECOMP) && PATH="$$PWD/.venv/bin:$$PATH" BOF3_CLI=$(BOF3_CLI) sh $(CURDIR)/tools/verify-release.sh $$(git -C $(CURDIR)/$(DECOMP) rev-parse HEAD)
+verify: ## Check images and markers, compare matches to PREVIOUS_PIN, then rebuild the disc.
+	@cd "$(DECOMP)" && sh "$(CURDIR)/tools/verify-release.sh" --check-base "$${PREVIOUS_PIN:-}"
+	$(MAKE) build-tools
+	cd "$(DECOMP)" && PATH="$$PWD/.venv/bin:$$PATH" BOF3_CLI="$(BOF3_CLI)" sh "$(CURDIR)/tools/verify-release.sh" "$$PREVIOUS_PIN"
 
 progress: init-game ## Write the progress report, decomp/build/report.json.
 	$(GAME) report

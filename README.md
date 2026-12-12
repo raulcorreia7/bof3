@@ -14,6 +14,9 @@ point.
 sheet and both BIN tracks). This is a fan project, not affiliated with or endorsed by Capcom.
 *Breath of Fire* is a Capcom trademark.
 
+See the [v9 plan](docs/delivery/plan.md), [phase reviews](docs/delivery/phases.md),
+[work index](docs/delivery/backlog.md) and [current verification](docs/delivery/progress.md).
+
 ## Where to start
 
 Pick the repository that matches what you want to do.
@@ -22,8 +25,7 @@ Pick the repository that matches what you want to do.
 
 - Play the native PC ports:
   [bof3-decomp-port](https://github.com/raulcorreia7/bof3-decomp-port) (`port/`, `make init-port`)
-  ships `bof3` (Enhanced + `--tier crispy` + `--vanilla`) and `bof3-chocolate` (faithful PS1
-  oracle; needs your own US disc).
+  builds `bof3-classic` and `bof3-enhanced`. Use your own US disc. Reborn is in development.
 - Listen to the soundtrack and sound effects:
   [bof3-player](https://github.com/raulcorreia7/bof3-player) (`player/`, `make init-player`) plays
   PlayStation audio straight from your disc.
@@ -87,8 +89,10 @@ make archives     # repack every EMI archive with the built images in place
 make disc         # rebuild the disc and verify all 887 files and both tracks
 ```
 
-`make verify` runs the full release gate in one step: an uncached image check (`BOF3_CC_CACHE=0`),
-marker checks, match-regression checks against the previous commit, and the full disc rebuild.
+Run `make verify PREVIOUS_PIN=<revision>` with the previous accepted Decomp commit or tag.
+It must resolve locally to a strict ancestor of Decomp `HEAD`. The gate prints both commit IDs,
+checks images without the compiler cache (`BOF3_CC_CACHE=0`), checks markers and retained matches,
+then rebuilds and compares the disc.
 `make verify-disc` checks your disc dump against the manifest first.
 
 ## CMake and Ninja directly
@@ -128,6 +132,12 @@ standalone when cloned by itself.
 - [AGENTS.md](AGENTS.md): rules for coding agents.
 - [Project standard](docs/standard.md): the bar every repository meets and the writing rules.
 - [Wiki](https://raulcorreia7.github.io/bof3-wiki/): game and file-format specifications.
+
+## Check branches and pull requests
+
+Run `python3 tools/pr_watch.py` with an authenticated GitHub CLI to check open Port and Decomp pull requests. Add `--watch 60` to print changes once a minute or repeat `--repo OWNER/NAME` to select repositories. The watcher only reads GitHub. Exit code 0 means every listed head is ready or the queue is empty, 1 means at least one needs attention and 2 means the query failed. Verify the current head and review before merging.
+
+Run `python3 tools/edition_drift.py` for local comparisons against `origin/main`. Add `--fetch --watch 300` to refresh remote tracking refs and report changes. See [branch maintenance](docs/delivery/branches.md) for the local edition names and merge procedure.
 
 ## License
 
