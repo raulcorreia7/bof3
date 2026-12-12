@@ -92,6 +92,203 @@ class WorkspaceTests(unittest.TestCase):
             finally:
                 workspace.MEMBERS = orig
 
+    def test_sync_only_pulls_clean_main_tracking_main(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            ws = tmp_path / "ws"
+            ws.mkdir()
+            bare = _make_bare_repo(tmp_path, "bof3-wiki", "package.json")
+            source = tmp_path / "_src_bof3-wiki"
+            _git(source, "switch", "-c", "feature")
+            (source / "feature.txt").write_text("feature\n", encoding="utf-8")
+            _git(source, "add", "feature.txt")
+            _git(source, "commit", "-m", "feature")
+            subprocess.run(
+                ["git", "-C", str(source), "push", str(bare), "feature"],
+                check=True,
+                capture_output=True,
+            )
+            subprocess.run(
+                ["git", "-C", str(source), "push", str(bare), "feature:feat/main"],
+                check=True,
+                capture_output=True,
+            )
+
+            for name in ("main", "dirty", "detached", "feature", "target"):
+                subprocess.run(
+                    ["git", "clone", "--quiet", str(bare), str(ws / name)],
+                    check=True,
+                    capture_output=True,
+                )
+            (ws / "dirty" / "package.json").write_text("dirty\n", encoding="utf-8")
+            _git(ws / "detached", "checkout", "--detach", "HEAD")
+            _git(ws / "feature", "switch", "--track", "origin/feature")
+            _git(ws / "target", "fetch", "origin")
+            _git(ws / "target", "branch", "--set-upstream-to=origin/feat/main", "main")
+            (ws / "alias").symlink_to(ws / "main", target_is_directory=True)
+
+            original = workspace.MEMBERS
+            names = (
+                "main",
+                "dirty",
+                "detached",
+                "feature",
+                "target",
+                "missing",
+                "alias",
+            )
+            try:
+                workspace.MEMBERS = tuple(
+                    workspace.Member(name, name, str(bare), "package.json")
+                    for name in names
+                )
+                calls = []
+
+                def runner(command, **_kwargs):
+                    calls.append(command)
+
+                updated, skipped = workspace.sync_members(
+                    ws, list(names), runner=runner
+                )
+                self.assertEqual(updated, ["main"])
+                self.assertCountEqual(
+                    skipped,
+                    [
+                        "dirty: dirty working tree",
+                        "detached: detached HEAD",
+                        "feature: on branch feature",
+                        "target: upstream does not target refs/heads/main",
+                        "missing: not cloned",
+                        "alias: checkout symlink is not the expected repository",
+                    ],
+                )
+                self.assertEqual(
+                    calls, [["git", "-C", str(ws / "main"), "pull", "--ff-only"]]
+                )
+            finally:
+                workspace.MEMBERS = original
+
+    def test_sync_allows_only_intended_port_symlink_and_deduplicates(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            parent = Path(tmp)
+            ws = parent / "bof3"
+            ws.mkdir()
+            bare = _make_bare_repo(parent, "port", "CMakeLists.txt")
+            checkout = parent / "bof3-decomp-port"
+            subprocess.run(
+                ["git", "clone", "--quiet", str(bare), str(checkout)],
+                check=True,
+                capture_output=True,
+            )
+            (ws / "port").symlink_to(checkout, target_is_directory=True)
+
+            original = workspace.MEMBERS
+            try:
+                workspace.MEMBERS = (
+                    workspace.Member("port", "port", str(bare), "CMakeLists.txt"),
+                    workspace.Member(
+                        "sibling", "../bof3-decomp-port", str(bare), "CMakeLists.txt"
+                    ),
+                )
+                calls = []
+
+                def runner(command, **_kwargs):
+                    calls.append(command)
+
+                updated, skipped = workspace.sync_members(
+                    ws, ["port", "sibling"], runner=runner
+                )
+                self.assertEqual(updated, ["port"])
+                self.assertEqual(skipped, ["sibling: same checkout as port"])
+                self.assertEqual(
+                    calls, [["git", "-C", str(ws / "port"), "pull", "--ff-only"]]
+                )
+
+                other = parent / "unrelated"
+                subprocess.run(
+                    ["git", "clone", "--quiet", str(bare), str(other)],
+                    check=True,
+                    capture_output=True,
+                )
+                (ws / "port").unlink()
+                (ws / "port").symlink_to(other, target_is_directory=True)
+                calls.clear()
+                updated, skipped = workspace.sync_members(ws, ["port"], runner=runner)
+                self.assertEqual(updated, [])
+                self.assertEqual(
+                    skipped,
+                    ["port: checkout symlink is not the expected repository"],
+                )
+                self.assertEqual(calls, [])
+            finally:
+                workspace.MEMBERS = original
+
+    def test_sync_skips_divergent_main(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            parent = Path(tmp)
+            ws = parent / "ws"
+            ws.mkdir()
+            bare = _make_bare_repo(parent, "repo", "package.json")
+            checkout = ws / "repo"
+            subprocess.run(
+                ["git", "clone", "--quiet", str(bare), str(checkout)],
+                check=True,
+                capture_output=True,
+            )
+            (checkout / "local.txt").write_text("local\n", encoding="utf-8")
+            _git(checkout, "add", "local.txt")
+            _git(
+                checkout,
+                "-c",
+                "user.name=Test",
+                "-c",
+                "user.email=t@example.com",
+                "commit",
+                "-m",
+                "local",
+            )
+
+            remote_work = parent / "remote-work"
+            subprocess.run(
+                ["git", "clone", "--quiet", str(bare), str(remote_work)],
+                check=True,
+                capture_output=True,
+            )
+            (remote_work / "remote.txt").write_text("remote\n", encoding="utf-8")
+            _git(remote_work, "add", "remote.txt")
+            _git(
+                remote_work,
+                "-c",
+                "user.name=Test",
+                "-c",
+                "user.email=t@example.com",
+                "commit",
+                "-m",
+                "remote",
+            )
+            _git(remote_work, "push", "origin", "main")
+            _git(checkout, "fetch", "origin")
+
+            original = workspace.MEMBERS
+            try:
+                workspace.MEMBERS = (
+                    workspace.Member("repo", "repo", str(bare), "package.json"),
+                )
+                calls = []
+
+                def runner(command, **_kwargs):
+                    calls.append(command)
+
+                updated, skipped = workspace.sync_members(ws, ["repo"], runner=runner)
+                self.assertEqual(updated, [])
+                self.assertEqual(
+                    skipped,
+                    ["repo: local history is not a fast-forward of upstream"],
+                )
+                self.assertEqual(calls, [])
+            finally:
+                workspace.MEMBERS = original
+
 
 if __name__ == "__main__":
     unittest.main()
